@@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -79,6 +81,7 @@ private data class FeedPost(
 @Composable
 private fun EchooApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showSettings by remember { androidx.compose.runtime.mutableStateOf(false) }
     val posts = remember {
         mutableStateListOf(
             FeedPost("Mariam", "@mariam", "12 min", "A fresh start, a new space to share what matters. Welcome to Social Echo!", 24, 6, 3),
@@ -100,30 +103,30 @@ private fun EchooApp() {
                     0 -> FeedScreen(posts)
                     1 -> SimpleScreen("Discover", "Find people and conversations.")
                     2 -> SimpleScreen("Messages", "Your private conversations will appear here.")
-                    else -> SimpleScreen("Profile", "Your profile and account settings.")
+                    else -> if (showSettings) SettingsScreen(onBack = { showSettings = false }) else ProfileScreen(onOpenSettings = { showSettings = true })
                 }
                 NavigationBar(containerColor = EchoSurface, contentColor = Color.White) {
                     NavigationBarItem(
                         selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
+                        onClick = { selectedTab = 0; showSettings = false },
                         icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
                         label = { Text("Home") }
                     )
                     NavigationBarItem(
                         selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
+                        onClick = { selectedTab = 1; showSettings = false },
                         icon = { Icon(Icons.Default.Search, contentDescription = "Discover") },
                         label = { Text("Discover") }
                     )
                     NavigationBarItem(
                         selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
+                        onClick = { selectedTab = 2; showSettings = false },
                         icon = { Icon(Icons.Default.ChatBubbleOutline, contentDescription = "Messages") },
                         label = { Text("Chats") }
                     )
                     NavigationBarItem(
                         selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
+                        onClick = { selectedTab = 3; showSettings = false },
                         icon = { Icon(Icons.Default.PersonOutline, contentDescription = "Profile") },
                         label = { Text("Profile") }
                     )
@@ -250,5 +253,38 @@ private fun SimpleScreen(title: String, subtitle: String) {
         Text(subtitle, color = EchoMuted)
         Spacer(Modifier.height(18.dp))
         Text("Social Echo · Preview", color = EchoPurple, fontSize = 12.sp)
+    }
+}
+
+
+@Composable
+private fun ProfileScreen(onOpenSettings: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Profile", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text("Your profile and account settings.", color = EchoMuted)
+        Spacer(Modifier.height(22.dp))
+        Button(onClick = onOpenSettings, colors = ButtonDefaults.buttonColors(containerColor = EchoPurple)) {
+            Icon(Icons.Default.Settings, contentDescription = null)
+            Text("  Settings")
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.clickable(onClick = onBack).padding(8.dp))
+            Text("Settings", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+        }
+        Divider(color = Color(0xFF30303D))
+        Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp)) {
+            Text("Account", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text("Manage your Echoo account and preferences.", color = EchoMuted)
+        }
+        Divider(color = Color(0xFF30303D))
+        Text("Made By Eng Anas Helmy", color = EchoMuted, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
